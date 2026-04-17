@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dispatcher Interface Sketch</title>
+    <style>
+      :root {
+        --bg: #eef1f4;
+        --panel: rgba(255, 255, 255, 0.9);
+        --panel-strong: #ffffff;
+        --text: #13212f;
+        --muted: #5b6977;
+        --line: rgba(19, 33, 47, 0.09);
+        --accent: #0f766e;
+        --accent-soft: rgba(15, 118, 110, 0.12);
+        --warn: #b45309;
+        --ok: #0f766e;
+        --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+        --radius: 22px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 24rem),
+          linear-gradient(180deg, #f6f8fa 0%, #edf1f4 100%);
+        color: var(--text);
+      }
+
+      .shell {
+        min-height: 100vh;
+        padding: 24px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .header p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .button {
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 18px;
+        font: inherit;
+        font-weight: 600;
+        cursor: default;
+        box-shadow: var(--shadow);
+      }
+
+      .button-primary {
+        background: linear-gradient(135deg, #0f766e, #155e75);
+        color: white;
+      }
+
+      .button-secondary {
+        background: var(--panel-strong);
+        color: var(--text);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 0.9fr;
+        gap: 20px;
+        min-height: calc(100vh - 120px);
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+        overflow: hidden;
+      }
+
+      .panel-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.75);
+      }
+
+      .panel-header h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .panel-header p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .panel-body {
+        padding: 18px 20px;
+      }
+
+      .filters {
+        display: grid;
+        grid-template-columns: 160px 1fr 160px;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .field,
+      .search {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        min-height: 42px;
+        padding: 10px 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      tr.active-row {
+        background: rgba(15, 118, 110, 0.08);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .pill-validated {
+        background: rgba(15, 118, 110, 0.1);
+        color: var(--ok);
+      }
+
+      .pill-review {
+        background: rgba(180, 83, 9, 0.12);
+        color: var(--warn);
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .meta-card {
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+      }
+
+      .meta-card strong {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 6px;
+      }
+
+      .raw-block {
+        background: #13212f;
+        color: #f8fbfd;
+        border-radius: 18px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+
+      .raw-block strong {
+        display: block;
+        margin-bottom: 8px;
+        color: rgba(255, 255, 255, 0.68);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .step-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .step-card {
+        display: grid;
+        grid-template-columns: 36px 1fr auto;
+        gap: 12px;
+        align-items: start;
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 14px;
+      }
+
+      .step-index {
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      .step-card h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+      }
+
+      .step-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .step-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .tiny {
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 12px;
+        padding: 8px 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .activity-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .activity-card {
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 14px;
+      }
+
+      .activity-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .activity-head strong {
+        font-size: 14px;
+      }
+
+      .activity-head span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .activity-card p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .activity-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .activity-tag {
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: rgba(19, 33, 47, 0.06);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .footer-note {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="header">
+        <div>
+          <h1>Dispatcher Dashboard Sketch</h1>
+          <p>Desktop-first mission entry, parser review, and live driver feedback.</p>
+        </div>
+        <div class="header-actions">
+          <button class="button button-secondary">Import Excel</button>
+          <button class="button button-secondary">Run Parse</button>
+          <button class="button button-primary">Publish Missions</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Mission Table</h2>
+            <p>Spreadsheet-style entry matching the dispatcher’s current workflow.</p>
+          </div>
+          <div class="panel-body">
+            <div class="filters">
+              <div class="field">17.04.2026</div>
+              <div class="search">Search raw instruction, driver, client...</div>
+              <div class="field">All statuses</div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Raw instruction</th>
+                  <th>Driver</th>
+                  <th>Truck</th>
+                  <th>Parse</th>
+                  <th>Publish</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="active-row">
+                  <td>17.04</td>
+                  <td>GONON : 07:00 Romont p. Léchelles ( solo ) puis GONON : Charger puis C09</td>
+                  <td>Nicolet</td>
+                  <td>C04 / VD 5171</td>
+                  <td><span class="pill pill-validated">validated</span></td>
+                  <td><span class="pill pill-validated">published</span></td>
+                </tr>
+                <tr>
+                  <td>17.04</td>
+                  <td>HOFER : Tavernes p. Onnens FR ( 1 petite nacelle ) puis AGTAN : 13:00 Vésenaz p. Payerne</td>
+                  <td>Deriaz</td>
+                  <td>C29 / VD 7484</td>
+                  <td><span class="pill pill-review">needs review</span></td>
+                  <td><span class="pill pill-review">draft</span></td>
+                </tr>
+                <tr>
+                  <td>17.04</td>
+                  <td>BUHLER : Marin ( 1x SL 0/4 ) puis CREA : Granges ( 1x conc 4/8 de Buhler ) puis C02</td>
+                  <td>Pilet</td>
+                  <td>C10 / VD 5398</td>
+                  <td><span class="pill pill-validated">validated</span></td>
+                  <td><span class="pill pill-review">updated</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="footer-note">This section should support keyboard-heavy editing and bulk paste from Excel.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Mission Review</h2>
+            <p>Raw row, parsed mission details, and editable roadmap steps.</p>
+          </div>
+          <div class="panel-body">
+            <div class="raw-block">
+              <strong>Original dispatcher text</strong>
+              GONON : 07:00 Romont p. Léchelles ( solo ) puis GONON : Charger puis C09
+            </div>
+
+            <div class="meta-grid">
+              <div class="meta-card">
+                <strong>Mission title</strong>
+                GONON - Romont vers Léchelles
+              </div>
+              <div class="meta-card">
+                <strong>Driver / vehicle</strong>
+                Nicolet · C04 · VD 5171
+              </div>
+              <div class="meta-card">
+                <strong>Route</strong>
+                Romont -> Léchelles
+              </div>
+              <div class="meta-card">
+                <strong>Reference</strong>
+                C09
+              </div>
+            </div>
+
+            <div class="step-list">
+              <article class="step-card">
+                <div class="step-index">1</div>
+                <div>
+                  <h3>Départ de Romont</h3>
+                  <p>Départ planifié à 07:00 depuis Romont en direction de Léchelles.</p>
+                </div>
+                <div class="step-actions">
+                  <button class="tiny">Edit</button>
+                  <button class="tiny">Move</button>
+                </div>
+              </article>
+
+              <article class="step-card">
+                <div class="step-index">2</div>
+                <div>
+                  <h3>Livraison à Léchelles</h3>
+                  <p>Confirmer le déchargement avant de repartir au chargement.</p>
+                </div>
+                <div class="step-actions">
+                  <button class="tiny">Edit</button>
+                  <button class="tiny">Delete</button>
+                </div>
+              </article>
+
+              <article class="step-card">
+                <div class="step-index">3</div>
+                <div>
+                  <h3>Retour chargement GONON</h3>
+                  <p>Après la livraison, revenir charger chez GONON puis remise finale au C09.</p>
+                </div>
+                <div class="step-actions">
+                  <button class="tiny">Edit</button>
+                  <button class="tiny">Delete</button>
+                </div>
+              </article>
+            </div>
+
+            <p class="footer-note">Dispatcher validates the parsed output here before sending the mission to the driver.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Live Driver Activity</h2>
+            <p>Confirmed notes, incidents, and mission-step changes coming back from the field.</p>
+          </div>
+          <div class="panel-body">
+            <div class="activity-list">
+              <article class="activity-card">
+                <div class="activity-head">
+                  <strong>Arrivée sur site</strong>
+                  <span>09:14</span>
+                </div>
+                <p>Le chauffeur est arrivé sur place. Déchargement en attente du client.</p>
+                <div class="activity-tags">
+                  <span class="activity-tag">Driver: Nicolet</span>
+                  <span class="activity-tag">Step: Livraison à Léchelles</span>
+                  <span class="activity-tag">Type: note</span>
+                </div>
+              </article>
+
+              <article class="activity-card">
+                <div class="activity-head">
+                  <strong>Ajouter étape</strong>
+                  <span>09:28</span>
+                </div>
+                <p>Driver requested a new stop after the current step: Passage à Romont.</p>
+                <div class="activity-tags">
+                  <span class="activity-tag">Type: step_edit</span>
+                  <span class="activity-tag">Action: add</span>
+                  <span class="activity-tag">Needs review</span>
+                </div>
+              </article>
+
+              <article class="activity-card">
+                <div class="activity-head">
+                  <strong>Étape validée</strong>
+                  <span>09:36</span>
+                </div>
+                <p>The driver validated the current mission step and moved to the next one.</p>
+                <div class="activity-tags">
+                  <span class="activity-tag">Type: step_completion</span>
+                  <span class="activity-tag">Action: complete</span>
+                  <span class="activity-tag">Auto-applied</span>
+                </div>
+              </article>
+            </div>
+
+            <p class="footer-note">This panel is the dispatcher’s mission communication timeline and operational feedback view.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

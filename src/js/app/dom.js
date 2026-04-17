@@ -1,0 +1,27 @@
+export function queryDom() {
+  return {
+    viewport: document.querySelector("#viewport"),
+    screenDots: Array.from(document.querySelectorAll(".screen-dot")),
+    recordButton: document.querySelector("#record-button"),
+    missionPickerShell: document.querySelector("#mission-picker-shell"),
+    missionPickerPrompt: document.querySelector("#mission-picker-prompt"),
+    subtitleLayer: document.querySelector(".subtitle-layer"),
+    missionCarousel: document.querySelector("#mission-carousel"),
+    missionLockToggle: document.querySelector("#mission-lock-toggle"),
+    sdkStatus: document.querySelector("#sdk-status"),
+    recordingStatus: document.querySelector("#recording-status"),
+    threadIndicator: document.querySelector("#thread-indicator"),
+    transcriptHistory: document.querySelector("#transcript-history"),
+    transcriptCurrent: document.querySelector("#transcript-current"),
+    pendingCount: document.querySelector("#pending-count"),
+    pendingMissionEvents: document.querySelector("#pending-mission-events"),
+    eventsMeta: document.querySelector("#events-meta"),
+    eventsTitle: document.querySelector("#events-title"),
+    eventsSubtitle: document.querySelector("#events-subtitle"),
+    confirmedMissionEvents: document.querySelector("#confirmed-mission-events"),
+    missionStopsList: document.querySelector("#mission-stops-list"),
+    segmentedControl: document.querySelector("#segmented-control"),
+    tabEtapes: document.querySelector("#tab-etapes"),
+    tabUpdates: document.querySelector("#tab-updates"),
+  };
+}

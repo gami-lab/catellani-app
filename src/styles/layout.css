@@ -1,0 +1,185 @@
+.app-shell {
+  height: 100dvh;
+  padding: 10px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tasks-header,
+.panel-header,
+.screen-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.viewport {
+  display: flex;
+  width: 200%;
+  flex: 1 1 auto;
+  min-height: 0;
+  transform: translateX(0);
+  transition: transform 260ms ease;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+
+.viewport[data-active-screen="tasks"] {
+  transform: translateX(-50%);
+}
+
+.screen {
+  width: 50%;
+  height: 100%;
+  min-height: 0;
+  padding: 0 8px;
+  position: relative;
+}
+
+.screen:last-child {
+  padding: 0 8px;
+}
+
+.screen-content {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  overflow: visible;
+}
+
+.screen-recorder .screen-content {
+  justify-content: flex-start;
+  padding: 8px 0 20px;
+}
+
+.tasks-board {
+  width: min(100%, 680px);
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overflow-x: hidden;
+  padding: 6px 4px 32px;
+}
+
+.tab-panel {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+.tab-panel.is-active {
+  display: flex;
+}
+
+.task-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  padding: 2px 2px 24px;
+}
+
+.center-stage {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  padding: 6px 0 12px;
+}
+
+.floating-task-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(calc(100% - 24px), 420px);
+  max-height: min(42vh, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  pointer-events: auto;
+  overflow: auto;
+  overflow-x: hidden;
+  padding: 6px 4px 12px;
+  z-index: 6;
+}
+
+.floating-task-layer:empty {
+  display: none;
+}
+
+.approved-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 2px 24px;
+}
+
+.screen-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 22px;
+  width: 100%;
+  margin-top: auto;
+}
+
+.tasks-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: min(100%, 680px);
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.screen-nav {
+  flex: 0 0 auto;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+@media (min-width: 641px) {
+  .screen {
+    padding: 0 14px;
+  }
+
+  .screen:last-child {
+    padding: 0 14px;
+  }
+
+  .tasks-header {
+    padding: 0 10px;
+  }
+
+  .center-stage {
+    min-height: 220px;
+    padding-bottom: 18px;
+  }
+}
+
+@media (min-width: 900px) {
+  .app-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 14px 16px;
+  }
+
+  .record-button {
+    width: 220px;
+  }
+}

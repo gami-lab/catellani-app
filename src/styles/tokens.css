@@ -1,0 +1,18 @@
+:root {
+  color-scheme: light;
+  --bg: #eef8f4;
+  --panel: rgba(255, 255, 255, 0.84);
+  --panel-strong: rgba(255, 255, 255, 0.96);
+  --line: rgba(0, 109, 87, 0.12);
+  --text: #0f172a;
+  --muted: rgba(15, 23, 42, 0.54);
+  --accent: #006d57;
+  --accent-rgb: 0, 109, 87;
+  --accent-highlight: #4ebc8a;
+  --accent-highlight-rgb: 78, 188, 138;
+  --accent-soft: rgba(78, 188, 138, 0.16);
+  --success: #1f9d61;
+  --danger: #d14343;
+  --shadow: 0 22px 70px rgba(0, 109, 87, 0.12);
+  font-family: "DM Sans", "Segoe UI", sans-serif;
+}

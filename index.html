@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Catellani App</title>
+    <meta
+      name="description"
+      content="Application mobile Catellani pour le suivi de missions et les notes vocales avec le SDK navigateur Gamilab."
+    />
+    <script>
+      window.__gamiInstance = window.__gamiInstance || null;
+      window.__gamiReady =
+        window.__gamiReady ||
+        new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            reject(new Error("gami:init n'a pas été reçu dans les 15 secondes"));
+          }, 15000);
+
+          window.addEventListener(
+            "gami:init",
+            (event) => {
+              try {
+                const factory = event?.detail?.Gami ?? null;
+                const instance = typeof factory === "function" ? factory() : null;
+
+                if (!instance) {
+                  throw new Error("gami:init n'a pas exposé de factory Gami()");
+                }
+
+                window.__gamiInstance = instance;
+                window.Gami = instance;
+                clearTimeout(timeout);
+                resolve(instance);
+              } catch (error) {
+                clearTimeout(timeout);
+                reject(error);
+              }
+            },
+            { once: true },
+          );
+        });
+    </script>
+    <script defer src="https://gamilab.ch/js/sdk.js"></script>
+    <script src="/local-config.js"></script>
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <main id="viewport" class="viewport">
+        <section class="screen screen-recorder" data-screen="recorder">
+          <div class="screen-content">
+            <div id="mission-picker-shell" class="mission-picker-shell">
+              <p id="mission-picker-prompt" class="mission-picker-prompt"></p>
+              <div id="mission-carousel" class="mission-carousel" data-navigation-lock="true"></div>
+            </div>
+
+            <div class="subtitle-layer">
+              <p id="transcript-history" class="transcript-history"></p>
+              <p id="transcript-current" class="transcript-current"></p>
+            </div>
+
+            <div id="pending-mission-events" class="floating-task-layer"></div>
+
+            <div class="center-stage">
+              <button id="record-button" class="record-button" type="button" aria-label="Démarrer ou arrêter l'enregistrement">
+                <span class="record-button-core"></span>
+              </button>
+            </div>
+
+            <div class="screen-meta">
+              <span id="sdk-status" class="status-pill is-hidden">SDK en cours de chargement</span>
+              <span id="recording-status" class="status-pill is-hidden">Au repos</span>
+              <span id="thread-indicator" class="thread-indicator"></span>
+              <button
+                id="mission-lock-toggle"
+                class="mission-lock-toggle is-hidden"
+                type="button"
+                aria-label="Déverrouiller la mission et en choisir une autre"
+                title="Changer de mission"
+              >
+                Reselect mission
+              </button>
+              <span id="pending-count" class="counter-dot" aria-label="Nombre de validations en attente">0</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen screen-tasks" data-screen="tasks">
+          <div class="screen-content">
+            <div class="tasks-header">
+              <div id="events-meta" class="eyebrow"></div>
+              <h2 id="events-title">Tournée du jour</h2>
+              <p id="events-subtitle" class="tasks-subtitle"></p>
+            </div>
+
+            <div class="segmented-control" id="segmented-control">
+              <button class="segment-button is-active" type="button" data-tab="etapes">Étapes</button>
+              <button class="segment-button" type="button" data-tab="updates">Mises à jour</button>
+            </div>
+
+            <div class="tasks-board">
+              <div id="tab-etapes" class="tab-panel is-active">
+                <div id="mission-stops-list" class="task-tree"></div>
+              </div>
+
+              <div id="tab-updates" class="tab-panel">
+                <div id="confirmed-mission-events" class="approved-list">
+                  <div class="empty-state">Les mises à jour validées apparaîtront ici.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="screen-nav" aria-label="Navigation entre les écrans">
+        <button class="screen-dot is-active" type="button" data-target="recorder" aria-label="Écran enregistrement"></button>
+        <button class="screen-dot" type="button" data-target="tasks" aria-label="Écran tâches"></button>
+      </nav>
+    </div>
+
+    <script type="module" src="./src/js/main.js"></script>
+  </body>
+</html>
