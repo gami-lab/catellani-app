@@ -136,7 +136,7 @@ export function renderTimelineEvent(missionEvent, mission, isEditing) {
   const structuredData = missionEvent.structuredData || {};
   const missionStop = findMissionStop(mission, missionEvent.missionStopId);
   const stepTitle = missionStop?.title || structuredData.targetStepTitle || missionEvent.actionPayload?.targetStepTitle || "";
-  const driverName = mission?.driverName || "Chauffeur";
+  const driverName = missionEvent.authorName || mission?.driverName || "Chauffeur";
 
   return `
     <article class="approved-item">

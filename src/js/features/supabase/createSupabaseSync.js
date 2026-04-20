@@ -31,6 +31,7 @@ function normalizeMission(mission) {
   return {
     id: missionId,
     rawInstruction: normalizeText(source.rawInstruction),
+    driverId: normalizeText(source.driverId),
     driverName: normalizeText(source.driverName),
     trailerCode: normalizeText(source.trailerCode),
     truckCode: normalizeText(source.truckCode),

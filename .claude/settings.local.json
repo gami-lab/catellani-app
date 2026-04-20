@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Supabase__list_tables",
+      "mcp__claude_ai_Supabase__execute_sql",
+      "mcp__claude_ai_Supabase__list_projects",
+      "Skill(update-config)",
+      "Bash(xargs grep *)",
+      "mcp__claude_ai_Supabase__apply_migration",
+      "Bash(python3 -c ' *)",
+      "Bash(node -e ' *)",
+      "Bash(unzip -p \"Catellani Programme semaines.xlsx\" xl/sharedStrings.xml)",
+      "Bash(unzip -p \"Catellani Programme semaines.xlsx\" xl/worksheets/sheet1.xml)",
+      "Bash(unzip -p 'Catellani Programme semaines.xlsx' xl/sharedStrings.xml)",
+      "Bash(node -e \" const chunks = []; process.stdin.on\\('data', d => chunks.push\\(d\\)\\); process.stdin.on\\('end', \\(\\) => { const xml = Buffer.concat\\(chunks\\).toString\\('utf8'\\); const shared = \\\\`$\\(unzip -p 'Catellani Programme semaines.xlsx' xl/sharedStrings.xml)"
+    ]
+  }
+}

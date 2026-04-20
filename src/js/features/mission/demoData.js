@@ -38,6 +38,7 @@ function createMission(id, overrides) {
   return {
     id,
     rawInstruction: "",
+    driverId: "",
     driverName: "",
     trailerCode: "",
     truckCode: "",
@@ -48,9 +49,9 @@ function createMission(id, overrides) {
 }
 
 function createRomontLechellesMission() {
-  const missionId = "mission-gonon-romont-lechelles";
+  const missionId = "a0000001-0000-0000-0000-000000000001";
   const steps = [
-    createMissionStep("stop-romont-depart", {
+    createMissionStep("b0000001-0001-0000-0000-000000000001", {
       missionId,
       stopOrder: 1,
       title: "Départ de Romont",
@@ -64,7 +65,7 @@ function createRomontLechellesMission() {
       specialInstructions: "Départ planifié à 07:00 depuis Romont en direction de Léchelles.",
       isBillable: true,
     }),
-    createMissionStep("stop-lechelles-delivery", {
+    createMissionStep("b0000001-0002-0000-0000-000000000002", {
       missionId,
       stopOrder: 2,
       title: "Livraison à Léchelles",
@@ -78,7 +79,7 @@ function createRomontLechellesMission() {
       specialInstructions: "Confirmer le déchargement avant de repartir au chargement.",
       isBillable: true,
     }),
-    createMissionStep("stop-gonon-reload", {
+    createMissionStep("b0000001-0003-0000-0000-000000000003", {
       missionId,
       stopOrder: 3,
       title: "Retour chargement GONON",
@@ -95,6 +96,7 @@ function createRomontLechellesMission() {
 
   return createMission(missionId, {
     rawInstruction: "GONON : 07:00 Romont p. Léchelles ( solo ) puis GONON : Charger puis C09",
+    driverId: "c0000001-0000-0000-0000-000000000001",
     driverName: "Nicolet",
     trailerCode: "",
     truckCode: "C04",
@@ -115,9 +117,9 @@ function createRomontLechellesMission() {
 }
 
 function createTavernesPayerneMission() {
-  const missionId = "mission-hofer-agtan-payerne";
+  const missionId = "a0000002-0000-0000-0000-000000000002";
   const steps = [
-    createMissionStep("stop-hofer-pickup", {
+    createMissionStep("b0000002-0001-0000-0000-000000000004", {
       missionId,
       stopOrder: 1,
       title: "Chargement HOFER à Tavernes",
@@ -130,7 +132,7 @@ function createTavernesPayerneMission() {
       specialInstructions: "Prendre la petite nacelle à Tavernes avant départ pour Onnens FR.",
       isBillable: true,
     }),
-    createMissionStep("stop-hofer-dropoff", {
+    createMissionStep("b0000002-0002-0000-0000-000000000005", {
       missionId,
       stopOrder: 2,
       title: "Dépose HOFER à Onnens FR",
@@ -143,7 +145,7 @@ function createTavernesPayerneMission() {
       specialInstructions: "Valider la dépose avant d'enchaîner sur la mission AGTAN.",
       isBillable: true,
     }),
-    createMissionStep("stop-agtan-vesenaz", {
+    createMissionStep("b0000002-0003-0000-0000-000000000006", {
       missionId,
       stopOrder: 3,
       title: "Rendez-vous AGTAN à Vésenaz",
@@ -157,7 +159,7 @@ function createTavernesPayerneMission() {
       specialInstructions: "Être positionné à Vésenaz pour le créneau de 13:00.",
       isBillable: true,
     }),
-    createMissionStep("stop-agtan-payerne", {
+    createMissionStep("b0000002-0004-0000-0000-000000000007", {
       missionId,
       stopOrder: 4,
       title: "Trajet final AGTAN vers Payerne",
@@ -175,6 +177,7 @@ function createTavernesPayerneMission() {
   return createMission(missionId, {
     rawInstruction:
       "HOFER : Tavernes p. Onnens FR ( 1 petite nacelle ) puis AGTAN : 13:00 Vésenaz p. Payerne ( MI12-04 )",
+    driverId: "c0000002-0000-0000-0000-000000000002",
     driverName: "Deriaz",
     trailerCode: "RSB",
     truckCode: "C29",
@@ -195,9 +198,9 @@ function createTavernesPayerneMission() {
 }
 
 function createOrllatiReplanMission() {
-  const missionId = "mission-orllati-replan";
+  const missionId = "a0000003-0000-0000-0000-000000000003";
   const steps = [
-    createMissionStep("stop-orllati-loading", {
+    createMissionStep("b0000003-0001-0000-0000-000000000008", {
       missionId,
       stopOrder: 1,
       title: "Chargement déblais à Echallens",
@@ -211,7 +214,7 @@ function createOrllatiReplanMission() {
       specialInstructions: "Première rotation sur sept pour l'évacuation des déblais.",
       isBillable: true,
     }),
-    createMissionStep("stop-orllati-delivery", {
+    createMissionStep("b0000003-0002-0000-0000-000000000009", {
       missionId,
       stopOrder: 2,
       title: "Trajet et dépose à Replan",
@@ -224,7 +227,7 @@ function createOrllatiReplanMission() {
       specialInstructions: "Déposer les déblais à Replan et confirmer si la rotation suivante est maintenue.",
       isBillable: true,
     }),
-    createMissionStep("stop-orllati-next-rotation", {
+    createMissionStep("b0000003-0003-0000-0000-000000000010", {
       missionId,
       stopOrder: 3,
       title: "Préparer la rotation suivante",
@@ -241,6 +244,7 @@ function createOrllatiReplanMission() {
 
   return createMission(missionId, {
     rawInstruction: "ORLLATI : Echallens p. Replan ( VD1.252094.1 / évac déblais ) 1/7",
+    driverId: "c0000002-0000-0000-0000-000000000002",
     driverName: "Deriaz",
     trailerCode: "RD4",
     truckCode: "C29",
@@ -260,9 +264,9 @@ function createOrllatiReplanMission() {
 }
 
 function createBuhlerCreaMission() {
-  const missionId = "mission-buhler-crea-granges";
+  const missionId = "a0000004-0000-0000-0000-000000000004";
   const steps = [
-    createMissionStep("stop-buhler-loading", {
+    createMissionStep("b0000004-0001-0000-0000-000000000011", {
       missionId,
       stopOrder: 1,
       title: "Chargement BUHLER à Marin",
@@ -275,7 +279,7 @@ function createBuhlerCreaMission() {
       specialInstructions: "Charger le matériau BUHLER avant transfert vers Granges.",
       isBillable: true,
     }),
-    createMissionStep("stop-crea-delivery", {
+    createMissionStep("b0000004-0002-0000-0000-000000000012", {
       missionId,
       stopOrder: 2,
       title: "Livraison CREA à Granges",
@@ -288,7 +292,7 @@ function createBuhlerCreaMission() {
       specialInstructions: "Livrer le concassé 4/8 de Buhler à Granges.",
       isBillable: true,
     }),
-    createMissionStep("stop-c02-return", {
+    createMissionStep("b0000004-0003-0000-0000-000000000013", {
       missionId,
       stopOrder: 3,
       title: "Retour au C02",
@@ -305,6 +309,7 @@ function createBuhlerCreaMission() {
 
   return createMission(missionId, {
     rawInstruction: "BUHLER : Marin ( 1x SL 0/4 ) puis CREA : Granges ( 1x conc 4/8 de Buhler ) puis C02",
+    driverId: "c0000003-0000-0000-0000-000000000003",
     driverName: "Pilet",
     trailerCode: "RSP",
     truckCode: "C10",
