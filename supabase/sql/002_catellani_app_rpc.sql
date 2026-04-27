@@ -464,6 +464,81 @@ begin
 end;
 $$;
 
+create or replace function public.catellani_app_seed_test_mission(
+  p_service_date date default current_date
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_mission_id uuid := gen_random_uuid();
+  v_step_1_id uuid := gen_random_uuid();
+  v_step_2_id uuid := gen_random_uuid();
+  v_step_3_id uuid := gen_random_uuid();
+  v_reference_code text := 'TEST-WEDO-' || to_char(timezone('utc', now()), 'YYYYMMDD-HH24MISS');
+begin
+  insert into public.missions (
+    id,
+    service_date,
+    raw_instruction,
+    title,
+    subtitle,
+    summary,
+    client_name,
+    planned_start_time,
+    departure,
+    destination,
+    load_description,
+    reference_code,
+    status,
+    driver_name_snapshot,
+    truck_code_snapshot,
+    trailer_code_snapshot,
+    license_plate_snapshot,
+    source,
+    source_payload
+  )
+  values (
+    v_mission_id,
+    p_service_date,
+    'Mission de test WEDO générée automatiquement',
+    'Mission test WEDO',
+    'Validation sync mission/stops',
+    'Mission fictive pour tester la création task + 3 subtasks WEDO.',
+    'Client Test WEDO',
+    '08:00'::time,
+    'Dépôt Genève',
+    'Hub Lausanne',
+    'Palette test',
+    v_reference_code,
+    'in_progress',
+    'Chauffeur Test',
+    'TRK-TEST-01',
+    'TRL-TEST-01',
+    'GE-123456',
+    'dispatcher_manual',
+    jsonb_build_object('kind', 'wedo_sync_test', 'createdAt', timezone('utc', now()))
+  );
+
+  insert into public.mission_steps (
+    id, mission_id, stop_order, title, status, client_name, site_from_label, site_to_label, planned_quantity_label, order_number, special_instructions, raw_text, is_billable
+  )
+  values
+    (v_step_1_id, v_mission_id, 1, 'Stop 1 - Chargement', 'done', 'Client Test WEDO', 'Dépôt Genève', 'Plateforme Nyon', '10 palettes', 'ORD-TEST-001', 'Charger et sécuriser', 'Stop 1 test', true),
+    (v_step_2_id, v_mission_id, 2, 'Stop 2 - Livraison', 'en_route', 'Client Test WEDO', 'Plateforme Nyon', 'Entrepôt Lausanne', '6 palettes', 'ORD-TEST-002', 'Confirmer signature client', 'Stop 2 test', true),
+    (v_step_3_id, v_mission_id, 3, 'Stop 3 - Retour', 'pending', 'Client Test WEDO', 'Entrepôt Lausanne', 'Dépôt Genève', '4 palettes', 'ORD-TEST-003', 'Retour matériel vide', 'Stop 3 test', false);
+
+  return jsonb_build_object(
+    'missionId', v_mission_id::text,
+    'referenceCode', v_reference_code,
+    'serviceDate', p_service_date,
+    'stepIds', jsonb_build_array(v_step_1_id::text, v_step_2_id::text, v_step_3_id::text)
+  );
+end;
+$$;
+
 create or replace function public.catellani_app_delete_event(p_event_id uuid)
 returns void
 language plpgsql
@@ -541,3 +616,4 @@ grant execute on function public.catellani_app_enqueue_wedo_mission_sync(uuid, u
 grant execute on function public.catellani_app_enqueue_wedo_step_completion(uuid, uuid) to anon, authenticated;
 grant execute on function public.catellani_app_mark_wedo_job_result(uuid, text, text, text, text, text) to anon, authenticated;
 grant execute on function public.catellani_app_claim_wedo_jobs(integer) to anon, authenticated;
+grant execute on function public.catellani_app_seed_test_mission(date) to anon, authenticated;
