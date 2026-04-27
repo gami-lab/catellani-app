@@ -8,6 +8,8 @@ Files:
   - tables, indexes, triggers, and row-level security setup
 - `sql/002_catellani_app_rpc.sql`
   - RPC functions consumed by the mobile app
+- `functions/wedo-sync-worker/index.ts`
+  - worker that consumes `wedo_sync_jobs` and syncs WEDO task/subtasks
 
 The current mobile app runtime expects these RPCs:
 
@@ -15,5 +17,9 @@ The current mobile app runtime expects these RPCs:
 - `catellani_app_upsert_event`
 - `catellani_app_delete_event`
 - `catellani_app_complete_step`
+- `catellani_app_enqueue_wedo_mission_sync`
+- `catellani_app_enqueue_wedo_step_completion`
+- `catellani_app_claim_wedo_jobs`
+- `catellani_app_mark_wedo_job_result`
 
 Apply the schema file first, then the RPC file.
