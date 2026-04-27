@@ -274,12 +274,27 @@ Because the chauffeur voice contract is now reduced, the useful active shape is:
 
 ## App RPCs
 
-The app runtime is wired to four Supabase RPC functions:
+The app runtime is wired to these Supabase RPC functions:
 
 - `catellani_app_load_state`
 - `catellani_app_upsert_event`
 - `catellani_app_delete_event`
 - `catellani_app_complete_step`
+- `catellani_app_enqueue_wedo_mission_sync`
+- `catellani_app_enqueue_wedo_step_completion`
+
+## WEDO Sync Outbox
+
+To keep WEDO API calls server-side and traceable, the schema now includes `wedo_sync_jobs`.
+
+Purpose:
+
+- queue outbound WEDO operations (`upsert_mission`, `complete_step`, `delete_event`)
+- enforce idempotency via `idempotency_key`
+- track retries/errors (`attempts`, `last_error`)
+- expose delivery state for admin traceability (`pending`, `processing`, `done`, `failed`)
+
+This allows frontend flows to remain simple while a backend worker handles WEDO API execution securely with retries.
 
 The SQL for these functions lives in:
 

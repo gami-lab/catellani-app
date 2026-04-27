@@ -6,6 +6,10 @@ function normalizeMissionStep(step, missionId) {
 
   return {
     id: normalizeText(source.id),
+    wedoSubtaskId: normalizeText(source.wedoSubtaskId),
+    wedoSyncStatus: normalizeText(source.wedoSyncStatus) || "not_synced",
+    wedoLastSyncAt: source.wedoLastSyncAt || null,
+    wedoSyncError: normalizeText(source.wedoSyncError),
     status: normalizeText(source.status) || "pending",
     stopOrder: Number(source.stopOrder || 0),
     missionId: normalizeText(source.missionId) || missionId,
@@ -30,6 +34,10 @@ function normalizeMission(mission) {
 
   return {
     id: missionId,
+    wedoTaskId: normalizeText(source.wedoTaskId),
+    wedoSyncStatus: normalizeText(source.wedoSyncStatus) || "not_synced",
+    wedoLastSyncAt: source.wedoLastSyncAt || null,
+    wedoSyncError: normalizeText(source.wedoSyncError),
     rawInstruction: normalizeText(source.rawInstruction),
     driverName: normalizeText(source.driverName),
     trailerCode: normalizeText(source.trailerCode),
@@ -67,6 +75,7 @@ function normalizeMissionEvent(event) {
     notes: normalizeText(source.notes),
     voiceTranscript: normalizeText(source.voiceTranscript),
     isBillable: Boolean(source.isBillable),
+    wedoEventRef: normalizeText(source.wedoEventRef),
     actionPayload: source.actionPayload && typeof source.actionPayload === "object" ? source.actionPayload : {},
     structuredData: source.structuredData && typeof source.structuredData === "object" ? source.structuredData : {},
     fingerprint: normalizeText(source.fingerprint),
@@ -109,6 +118,8 @@ export function createSupabaseSync({ config }) {
       async syncConfirmedMissionEvent() {},
       async deleteConfirmedMissionEvent() {},
       async completeMissionStop() {},
+      async enqueueWedoMissionSync() {},
+      async enqueueWedoStepCompletion() {},
     };
   }
 
@@ -148,6 +159,16 @@ export function createSupabaseSync({ config }) {
       if (error) throw error;
     },
 
+    async enqueueWedoMissionSync({ missionId, missionEventId = null, reason = "mission_event_confirmed" }) {
+      const { error } = await client.rpc("catellani_app_enqueue_wedo_mission_sync", {
+        p_mission_id: missionId,
+        p_mission_event_id: missionEventId,
+        p_reason: reason,
+      });
+
+      if (error) throw error;
+    },
+
     async deleteConfirmedMissionEvent(eventId) {
       const { error } = await client.rpc("catellani_app_delete_event", {
         p_event_id: eventId,
@@ -159,6 +180,15 @@ export function createSupabaseSync({ config }) {
     async completeMissionStop(missionStopId) {
       const { error } = await client.rpc("catellani_app_complete_step", {
         p_mission_step_id: missionStopId,
+      });
+
+      if (error) throw error;
+    },
+
+    async enqueueWedoStepCompletion({ missionStopId, missionEventId = null }) {
+      const { error } = await client.rpc("catellani_app_enqueue_wedo_step_completion", {
+        p_mission_step_id: missionStopId,
+        p_mission_event_id: missionEventId,
       });
 
       if (error) throw error;

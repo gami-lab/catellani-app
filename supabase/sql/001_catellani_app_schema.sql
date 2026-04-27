@@ -91,6 +91,11 @@ create table if not exists public.missions (
   license_plate_snapshot text,
   source text not null default 'dispatcher_manual' check (source in ('dispatcher_manual', 'spreadsheet_import')),
   source_payload jsonb not null default '{}'::jsonb,
+  wedo_task_id text,
+  wedo_workspace_id text,
+  wedo_sync_status text not null default 'not_synced' check (wedo_sync_status in ('not_synced', 'queued', 'synced', 'failed')),
+  wedo_last_sync_at timestamptz,
+  wedo_sync_error text,
   created_by uuid references public.profiles(id) on delete set null,
   created_at timestamptz not null default timezone('utc', now()),
   updated_at timestamptz not null default timezone('utc', now())
@@ -116,6 +121,10 @@ create table if not exists public.mission_steps (
   special_instructions text,
   raw_text text,
   is_billable boolean not null default false,
+  wedo_subtask_id text,
+  wedo_sync_status text not null default 'not_synced' check (wedo_sync_status in ('not_synced', 'queued', 'synced', 'failed')),
+  wedo_last_sync_at timestamptz,
+  wedo_sync_error text,
   completed_at timestamptz,
   deleted_at timestamptz,
   created_at timestamptz not null default timezone('utc', now()),
@@ -137,11 +146,29 @@ create table if not exists public.mission_events (
   voice_transcript text,
   is_billable boolean not null default false,
   fingerprint text,
+  wedo_event_ref text,
   structured_data jsonb not null default '{}'::jsonb,
   action_payload jsonb not null default '{}'::jsonb,
   confirmed_at timestamptz,
   dismissed_at timestamptz,
   applied_at timestamptz,
+  created_at timestamptz not null default timezone('utc', now()),
+  updated_at timestamptz not null default timezone('utc', now())
+);
+
+create table if not exists public.wedo_sync_jobs (
+  id uuid primary key default gen_random_uuid(),
+  operation text not null check (operation in ('upsert_mission', 'complete_step', 'delete_event')),
+  status text not null default 'pending' check (status in ('pending', 'processing', 'done', 'failed')),
+  mission_id uuid references public.missions(id) on delete cascade,
+  mission_step_id uuid references public.mission_steps(id) on delete cascade,
+  mission_event_id uuid references public.mission_events(id) on delete set null,
+  payload jsonb not null default '{}'::jsonb,
+  idempotency_key text not null,
+  attempts integer not null default 0,
+  last_error text,
+  processed_at timestamptz,
+  last_attempt_at timestamptz,
   created_at timestamptz not null default timezone('utc', now()),
   updated_at timestamptz not null default timezone('utc', now())
 );
@@ -154,6 +181,10 @@ create index if not exists idx_mission_steps_mission_id on public.mission_steps(
 create unique index if not exists idx_mission_steps_order_unique on public.mission_steps(mission_id, stop_order) where deleted_at is null;
 create index if not exists idx_mission_events_mission_id on public.mission_events(mission_id, confirmed_at desc);
 create index if not exists idx_mission_events_mission_step_id on public.mission_events(mission_step_id);
+create unique index if not exists idx_missions_wedo_task_id_unique on public.missions(wedo_task_id) where wedo_task_id is not null;
+create index if not exists idx_mission_steps_wedo_subtask_id on public.mission_steps(wedo_subtask_id) where wedo_subtask_id is not null;
+create unique index if not exists idx_wedo_sync_jobs_idempotency_unique on public.wedo_sync_jobs(idempotency_key);
+create index if not exists idx_wedo_sync_jobs_status_created_at on public.wedo_sync_jobs(status, created_at);
 
 drop trigger if exists set_profiles_updated_at on public.profiles;
 create trigger set_profiles_updated_at
@@ -190,6 +221,11 @@ create trigger set_mission_events_updated_at
 before update on public.mission_events
 for each row execute procedure public.set_current_timestamp_updated_at();
 
+drop trigger if exists set_wedo_sync_jobs_updated_at on public.wedo_sync_jobs;
+create trigger set_wedo_sync_jobs_updated_at
+before update on public.wedo_sync_jobs
+for each row execute procedure public.set_current_timestamp_updated_at();
+
 alter table public.profiles enable row level security;
 alter table public.vehicles enable row level security;
 alter table public.places enable row level security;
@@ -197,3 +233,4 @@ alter table public.services enable row level security;
 alter table public.missions enable row level security;
 alter table public.mission_steps enable row level security;
 alter table public.mission_events enable row level security;
+alter table public.wedo_sync_jobs enable row level security;

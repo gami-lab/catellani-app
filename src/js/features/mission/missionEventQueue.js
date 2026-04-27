@@ -13,9 +13,23 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
     void remoteSync.syncConfirmedMissionEvent(missionEvent).catch((error) => logSyncError("syncConfirmedMissionEvent", error));
   }
 
+  function enqueueWedoMissionSyncRemote(missionId, missionEventId, reason = "mission_event_confirmed") {
+    if (!remoteSync?.isEnabled || !missionId || !remoteSync.enqueueWedoMissionSync) return;
+    void remoteSync
+      .enqueueWedoMissionSync({ missionId, missionEventId, reason })
+      .catch((error) => logSyncError("enqueueWedoMissionSync", error));
+  }
+
   function syncMissionStopCompletionRemote(missionStopId) {
     if (!remoteSync?.isEnabled || !missionStopId) return;
     void remoteSync.completeMissionStop(missionStopId).catch((error) => logSyncError("completeMissionStop", error));
+  }
+
+  function enqueueWedoStepCompletionRemote(missionStopId, missionEventId) {
+    if (!remoteSync?.isEnabled || !missionStopId || !remoteSync.enqueueWedoStepCompletion) return;
+    void remoteSync
+      .enqueueWedoStepCompletion({ missionStopId, missionEventId })
+      .catch((error) => logSyncError("enqueueWedoStepCompletion", error));
   }
 
   function deleteConfirmedMissionEventRemote(eventId) {
@@ -433,8 +447,12 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
     state.lastConfirmedFingerprint = missionEvent.fingerprint;
     persistConfirmedMissionEvents(state.confirmedMissionEvents);
     syncConfirmedMissionEventRemote(state.confirmedMissionEvents[0]);
+    if (missionEvent.missionId) {
+      enqueueWedoMissionSyncRemote(missionEvent.missionId, missionEvent.id, "mission_event_confirmed");
+    }
     if (missionEvent.actionPayload?.actionType === "complete" && missionEvent.missionStopId) {
       syncMissionStopCompletionRemote(missionEvent.missionStopId);
+      enqueueWedoStepCompletionRemote(missionEvent.missionStopId, missionEvent.id);
     }
     renderer.render();
   }
@@ -522,6 +540,7 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
     const didComplete = completeMissionStopById(missionStopId);
     if (didComplete) {
       syncMissionStopCompletionRemote(missionStopId);
+      enqueueWedoStepCompletionRemote(missionStopId, null);
     }
     renderer.render();
   }

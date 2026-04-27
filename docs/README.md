@@ -18,3 +18,5 @@ This folder is the current documentation source of truth for Catellani App.
   - backend schema, relationships, and RPC contract used by the app
 - [dispatcher-interface.md](dispatcher-interface.md)
   - desktop-first dispatcher app requirements, data handoff, and two-way communication model
+- [wedo-mission-stop-integration-plan.md](wedo-mission-stop-integration-plan.md)
+  - mission/stop to WEDO mapping, sync architecture, custom fields, and rollout plan
