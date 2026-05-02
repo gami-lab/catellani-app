@@ -1,6 +1,6 @@
 .app-shell {
   height: 100dvh;
-  padding: 10px 10px 14px;
+  padding: 12px 12px 18px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -23,6 +23,7 @@
   transition: transform 260ms ease;
   touch-action: pan-y;
   overflow: hidden;
+  overscroll-behavior-x: none;
 }
 
 .viewport[data-active-screen="tasks"] {
@@ -30,11 +31,13 @@
 }
 
 .screen {
+  flex: 0 0 50%;
   width: 50%;
   height: 100%;
   min-height: 0;
   padding: 0 8px;
   position: relative;
+  overflow: hidden;
 }
 
 .screen:last-child {
@@ -48,13 +51,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   overflow: visible;
 }
 
 .screen-recorder .screen-content {
   justify-content: flex-start;
-  padding: 8px 0 20px;
+  padding: 8px 0 24px;
 }
 
 .tasks-board {
@@ -65,14 +68,14 @@
   min-height: 0;
   overflow: auto;
   overflow-x: hidden;
-  padding: 6px 4px 32px;
+  padding: 8px 4px 36px;
 }
 
 .tab-panel {
   display: none;
   flex-direction: column;
-  gap: 12px;
-  padding-bottom: 16px;
+  gap: 16px;
+  padding-bottom: 18px;
 }
 
 .tab-panel.is-active {
@@ -91,25 +94,25 @@
   flex: 1 1 auto;
   display: grid;
   place-items: center;
-  min-height: 180px;
-  padding: 6px 0 12px;
+  min-height: 240px;
+  padding: 12px 0 18px;
 }
 
 .floating-task-layer {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 48%;
   transform: translate(-50%, -50%);
-  width: min(calc(100% - 24px), 420px);
-  max-height: min(42vh, 340px);
+  width: min(calc(100% - 20px), 520px);
+  max-height: min(46vh, 420px);
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  gap: 14px;
   pointer-events: auto;
   overflow: auto;
   overflow-x: hidden;
-  padding: 6px 4px 12px;
+  padding: 8px 4px 16px;
   z-index: 6;
 }
 
@@ -121,7 +124,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  gap: 14px;
   width: 100%;
   padding: 2px 2px 24px;
 }
@@ -130,17 +133,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 22px;
+  gap: 12px;
+  min-height: 30px;
   width: 100%;
   margin-top: auto;
+  flex-wrap: wrap;
 }
 
 .tasks-header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 6px;
   width: min(100%, 680px);
   padding: 0 2px;
   flex-shrink: 0;
@@ -149,17 +153,17 @@
 .screen-nav {
   flex: 0 0 auto;
   justify-content: center;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 14px;
+  margin-top: 12px;
 }
 
 @media (min-width: 641px) {
   .screen {
-    padding: 0 14px;
+    padding: 0 16px;
   }
 
   .screen:last-child {
-    padding: 0 14px;
+    padding: 0 16px;
   }
 
   .tasks-header {
@@ -167,8 +171,8 @@
   }
 
   .center-stage {
-    min-height: 220px;
-    padding-bottom: 18px;
+    min-height: 280px;
+    padding-bottom: 22px;
   }
 }
 
@@ -176,10 +180,10 @@
   .app-shell {
     max-width: 960px;
     margin: 0 auto;
-    padding: 20px 14px 16px;
+    padding: 22px 16px 18px;
   }
 
   .record-button {
-    width: 220px;
+    width: 260px;
   }
 }

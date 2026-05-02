@@ -242,8 +242,10 @@ export function startApp() {
 
   function bindNavigation() {
     dom.viewport.addEventListener("pointerdown", navigation.onPointerDown, { passive: true });
+    dom.viewport.addEventListener("pointercancel", navigation.onPointerCancel, { passive: true });
     dom.viewport.addEventListener("pointerup", navigation.onPointerUp, { passive: true });
     dom.viewport.addEventListener("touchstart", navigation.onTouchStart, { passive: true });
+    dom.viewport.addEventListener("touchcancel", navigation.onTouchCancel, { passive: true });
     dom.viewport.addEventListener("touchend", navigation.onTouchEnd, { passive: true });
   }
 

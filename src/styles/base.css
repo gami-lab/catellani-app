@@ -9,14 +9,18 @@ body {
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(circle at top, rgba(78, 188, 138, 0.18), transparent 32%),
-    linear-gradient(180deg, #f8fcfa 0%, var(--bg) 100%);
+    radial-gradient(circle at top, rgba(139, 187, 95, 0.14), transparent 34%),
+    linear-gradient(180deg, #f8faf3 0%, var(--bg) 100%);
   color: var(--text);
+  font-size: var(--text-body);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   min-height: 100dvh;
   overscroll-behavior: none;
+  line-height: 1.45;
 }
 
 button,
@@ -25,7 +29,20 @@ textarea {
   font: inherit;
 }
 
+input,
+textarea,
+select {
+  font: inherit;
+}
+
 button {
   border: 0;
   cursor: pointer;
+}
+
+button,
+input,
+textarea,
+select {
+  min-height: 48px;
 }
