@@ -48,7 +48,7 @@ export function startApp() {
       const payload = await remoteSync.loadDayState({ serviceDate: formatLocalDateForApi() });
       if (!payload) return;
 
-      if (Array.isArray(payload.missions) && payload.missions.length) {
+      if (Array.isArray(payload.missions)) {
         state.missions = payload.missions;
       }
 

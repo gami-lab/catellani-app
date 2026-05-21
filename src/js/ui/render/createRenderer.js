@@ -69,7 +69,18 @@ export function createRenderer({ state, dom }) {
   function renderMission() {
     const mission = getActiveMission(state);
     const missions = getMissions(state);
-    if (!mission) return;
+    if (!mission) {
+      dom.missionCarousel.innerHTML = "";
+      dom.missionPickerShell.classList.add("is-awaiting-selection");
+      dom.missionCarousel.classList.remove("is-locked");
+      dom.missionPickerPrompt.textContent = "Aucune mission n'est disponible pour aujourd'hui.";
+      dom.missionPickerPrompt.classList.remove("is-hidden");
+      dom.missionLockToggle.classList.add("is-hidden");
+      dom.eventsMeta.innerHTML = "";
+      dom.eventsTitle.textContent = "Aucune tournée aujourd'hui";
+      dom.eventsSubtitle.textContent = "Les missions apparaîtront ici lorsqu'elles existent dans la base de données pour la date du jour.";
+      return;
+    }
 
     dom.missionCarousel.innerHTML = missions
       .map((item) => renderMissionCarouselCard(item, item.id === mission.id))
