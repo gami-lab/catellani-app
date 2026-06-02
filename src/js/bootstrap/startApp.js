@@ -29,6 +29,10 @@ function reconcileMissionSelection(state) {
 
   state.activeMissionId = activeMission?.id || null;
   state.selectedMissionStopId = selectedMissionStop?.id || null;
+
+  if (!activeMission) {
+    state.isMissionLocked = false;
+  }
 }
 
 export function startApp() {

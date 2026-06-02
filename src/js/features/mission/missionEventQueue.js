@@ -382,10 +382,52 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
     return false;
   }
 
-  function commitFinalMissionEvent() {
+  function hasParsedMissionEventData(missionEvent) {
+    const actionPayload = missionEvent.actionPayload || {};
+    const structuredData = missionEvent.structuredData || {};
+    const hasStructuredFields = Object.entries(structuredData).some(
+      ([key, value]) => key !== "authorRole" && Boolean(normalizeText(value)),
+    );
+
+    return (
+      hasStructuredFields ||
+      actionPayload.actionType !== "none" ||
+      actionPayload.intentType !== "note" ||
+      actionPayload.targetScope !== "none" ||
+      actionPayload.confirmation !== "unknown"
+    );
+  }
+
+  function commitConfirmedMissionEvent(missionEvent) {
+    applyMissionEventAction(missionEvent);
+
+    const confirmedMissionEvent = {
+      ...withFreshFingerprint(missionEvent),
+      confirmedAt: new Date().toISOString(),
+    };
+
+    state.confirmedMissionEvents.unshift(confirmedMissionEvent);
+    state.lastConfirmedFingerprint = confirmedMissionEvent.fingerprint;
+    state.activeTab = "updates";
+    persistConfirmedMissionEvents(state.confirmedMissionEvents);
+    syncConfirmedMissionEventRemote(confirmedMissionEvent);
+
+    if (confirmedMissionEvent.missionId) {
+      enqueueWedoMissionSyncRemote(confirmedMissionEvent.missionId, confirmedMissionEvent.id, "mission_event_confirmed");
+    }
+
+    if (confirmedMissionEvent.actionPayload?.actionType === "complete" && confirmedMissionEvent.missionStopId) {
+      syncMissionStopCompletionRemote(confirmedMissionEvent.missionStopId);
+      enqueueWedoStepCompletionRemote(confirmedMissionEvent.missionStopId, confirmedMissionEvent.id);
+    }
+
+    return confirmedMissionEvent;
+  }
+
+  function commitFinalMissionEvent(candidateMissionEvent = null) {
     if (state.hasCommittedFinalEvent) return;
 
-    const missionEvent = buildCandidateMissionEvent(state, { finalOnly: true });
+    const missionEvent = candidateMissionEvent || buildCandidateMissionEvent(state, { finalOnly: true });
     if (!missionEvent) return;
     if (missionEvent.fingerprint === state.lastConfirmedFingerprint) return;
     if (state.skippedFingerprints.has(missionEvent.fingerprint)) return;
@@ -423,10 +465,13 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
       state.textCurrent = safeRead(() => gami.get_state("text_current"), state.textCurrent);
       state.structCurrent = safeRead(() => gami.get_state("struct_current"), state.structCurrent);
       state.extractionStatus = normalizeText(safeRead(() => gami.get_state("extraction_status"), state.extractionStatus));
+      state.isExtracting = safeRead(() => gami.is_extracting(), state.isExtracting);
 
       const missionEvent = buildCandidateMissionEvent(state, { finalOnly: true });
-      if (missionEvent) {
-        commitFinalMissionEvent();
+      const canUseTranscriptFallback = index === attempts - 1 || (!state.isExtracting && index >= 2);
+
+      if (missionEvent && (hasParsedMissionEventData(missionEvent) || canUseTranscriptFallback)) {
+        commitFinalMissionEvent(missionEvent);
         return true;
       }
     }
@@ -438,22 +483,8 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
     const missionEvent = state.pendingMissionEvents.find((item) => item.id === eventId);
     if (!missionEvent) return;
 
-    applyMissionEventAction(missionEvent);
     state.pendingMissionEvents = state.pendingMissionEvents.filter((item) => item.id !== eventId);
-    state.confirmedMissionEvents.unshift({
-      ...missionEvent,
-      confirmedAt: new Date().toISOString(),
-    });
-    state.lastConfirmedFingerprint = missionEvent.fingerprint;
-    persistConfirmedMissionEvents(state.confirmedMissionEvents);
-    syncConfirmedMissionEventRemote(state.confirmedMissionEvents[0]);
-    if (missionEvent.missionId) {
-      enqueueWedoMissionSyncRemote(missionEvent.missionId, missionEvent.id, "mission_event_confirmed");
-    }
-    if (missionEvent.actionPayload?.actionType === "complete" && missionEvent.missionStopId) {
-      syncMissionStopCompletionRemote(missionEvent.missionStopId);
-      enqueueWedoStepCompletionRemote(missionEvent.missionStopId, missionEvent.id);
-    }
+    commitConfirmedMissionEvent(missionEvent);
     renderer.render();
   }
 

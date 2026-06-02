@@ -120,13 +120,13 @@ function coercePortalActionFromTranscript(portalAction, structuredData, voiceTra
   if (portalAction.actionType !== "none") return portalAction;
   if (portalAction.intentType !== "note") return portalAction;
   if (portalAction.targetScope !== "none") return portalAction;
-  if (portalAction.confirmation !== "yes") return portalAction;
+  if (portalAction.confirmation === "no") return portalAction;
   if (!hasNextStepCompletionCue(voiceTranscript, structuredData?.title, structuredData?.notes)) return portalAction;
 
-    return {
-      ...portalAction,
-      intentType: "step_completion",
-      actionType: "complete",
+  return {
+    ...portalAction,
+    intentType: "step_completion",
+    actionType: "complete",
     targetScope: "current_step",
     targetStepReference: portalAction.targetStepReference || "étape courante",
   };
@@ -228,13 +228,16 @@ export function buildCandidateMissionEvent(state, { finalOnly = false } = {}) {
 
   const hasStructuredFields = Object.values(structuredData).some(Boolean);
   const hasAction = hasPortalAction(portalAction);
+  const hasTranscript = Boolean(voiceTranscript);
 
-  if (!hasStructuredFields && !hasAction) return null;
+  if (!hasStructuredFields && !hasAction && !hasTranscript) return null;
 
   const actionTitle = buildActionTitle(portalAction);
   const actionNotes = buildActionNotes(portalAction, voiceTranscript);
   const shouldPreferActionText = portalAction.intentType !== "note" || portalAction.actionType !== "none";
-  const title = shouldPreferActionText ? actionTitle || structuredData.title : structuredData.title || actionTitle;
+  const title = shouldPreferActionText
+    ? actionTitle || structuredData.title || "Message vocal"
+    : structuredData.title || actionTitle || "Message vocal";
   const notes = shouldPreferActionText ? structuredData.notes || actionNotes : structuredData.notes || actionNotes;
 
   if (!title && !notes) return null;

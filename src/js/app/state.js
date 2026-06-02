@@ -1,3 +1,5 @@
+import { loadConfirmedMissionEvents } from "../shared/storage.js";
+
 export function createAppState() {
   return {
     gami: null,
@@ -17,7 +19,7 @@ export function createAppState() {
     structCurrent: {},
     extractionStatus: "",
     pendingMissionEvents: [],
-    confirmedMissionEvents: [],
+    confirmedMissionEvents: loadConfirmedMissionEvents(),
     activeTab: "etapes",
     skippedFingerprints: new Set(),
     lastConfirmedFingerprint: null,
