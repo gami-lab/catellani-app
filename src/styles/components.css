@@ -101,6 +101,11 @@
   color: var(--danger);
 }
 
+.status-pill.is-warning {
+  background: rgba(196, 138, 38, 0.14);
+  color: #8a5d12;
+}
+
 .status-pill.is-live {
   background: var(--accent-soft);
   color: var(--accent);
@@ -634,6 +639,16 @@
 .task-chip-strong {
   background: rgba(var(--accent-highlight-rgb), 0.22);
   color: var(--accent);
+}
+
+.sync-chip-queued {
+  background: rgba(196, 138, 38, 0.14);
+  color: #8a5d12;
+}
+
+.sync-chip-failed {
+  background: rgba(209, 67, 67, 0.12);
+  color: var(--danger);
 }
 
 /* --- Task actions --- */

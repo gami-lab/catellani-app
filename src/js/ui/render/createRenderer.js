@@ -15,7 +15,7 @@ import {
 } from "./templates.js";
 import { safeRead, setStatus } from "../../shared/utils.js";
 
-export function createRenderer({ state, dom }) {
+export function createRenderer({ state, dom, getSyncState = () => null }) {
   function setScreen(screen) {
     state.activeScreen = screen;
     dom.viewport.dataset.activeScreen = screen;
@@ -111,7 +111,12 @@ export function createRenderer({ state, dom }) {
 
     dom.pendingMissionEvents.innerHTML = pendingMissionEvents
       .map((missionEvent) =>
-        renderPendingMissionEventCard(missionEvent, mission, state.editingPendingEventId === missionEvent.id),
+        renderPendingMissionEventCard(
+          missionEvent,
+          mission,
+          state.editingPendingEventId === missionEvent.id,
+          getSyncState(missionEvent.id),
+        ),
       )
       .join("");
   }
@@ -133,7 +138,12 @@ export function createRenderer({ state, dom }) {
 
     dom.confirmedMissionEvents.innerHTML = timeline
       .map((missionEvent) =>
-        renderTimelineEvent(missionEvent, mission, state.editingConfirmedEventId === missionEvent.id),
+        renderTimelineEvent(
+          missionEvent,
+          mission,
+          state.editingConfirmedEventId === missionEvent.id,
+          getSyncState(missionEvent.id),
+        ),
       )
       .join("");
   }

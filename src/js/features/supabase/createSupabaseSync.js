@@ -72,6 +72,7 @@ function normalizeMissionEvent(event) {
     missionId: normalizeText(source.missionId),
     missionStopId: normalizeText(source.missionStopId) || null,
     eventType: normalizeText(source.eventType) || "note",
+    lifecycleStatus: normalizeText(source.lifecycleStatus) || "confirmed",
     title: normalizeText(source.title),
     notes: normalizeText(source.notes),
     voiceTranscript: normalizeText(source.voiceTranscript),
@@ -95,6 +96,7 @@ function buildMissionEventPayload(missionEvent) {
     missionId: missionEvent.missionId || null,
     missionStopId: missionEvent.missionStopId || null,
     eventType: missionEvent.eventType || "note",
+    lifecycleStatus: missionEvent.lifecycleStatus || "confirmed",
     title: missionEvent.title || "",
     notes: missionEvent.notes || "",
     voiceTranscript: missionEvent.voiceTranscript || "",
@@ -109,18 +111,16 @@ function isSupabaseConfigured(config) {
   return Boolean(config?.url && config?.publishableKey && !String(config.publishableKey).startsWith("PASTE_"));
 }
 
-export function createSupabaseSync({ config }) {
+export function createSupabaseSync({ config, wedoSyncEnabled = false }) {
   if (!isSupabaseConfigured(config)) {
     return {
       isEnabled: false,
       async loadDayState() {
         return null;
       },
-      async syncConfirmedMissionEvent() {},
+      async syncMissionEvent() {},
       async deleteConfirmedMissionEvent() {},
       async completeMissionStop() {},
-      async enqueueWedoMissionSync() {},
-      async enqueueWedoStepCompletion() {},
     };
   }
 
@@ -149,10 +149,13 @@ export function createSupabaseSync({ config }) {
         confirmedMissionEvents: Array.isArray(payload.confirmedMissionEvents)
           ? payload.confirmedMissionEvents.map(normalizeMissionEvent)
           : [],
+        pendingMissionEvents: Array.isArray(payload.pendingMissionEvents)
+          ? payload.pendingMissionEvents.map(normalizeMissionEvent)
+          : [],
       };
     },
 
-    async syncConfirmedMissionEvent(missionEvent) {
+    async syncMissionEvent(missionEvent) {
       const { error } = await client.rpc("catellani_app_upsert_event", {
         p_event: buildMissionEventPayload(missionEvent),
       });
@@ -161,6 +164,8 @@ export function createSupabaseSync({ config }) {
     },
 
     async enqueueWedoMissionSync({ missionId, missionEventId = null, reason = "mission_event_confirmed" }) {
+      if (!wedoSyncEnabled) return;
+
       const { error } = await client.rpc("catellani_app_enqueue_wedo_mission_sync", {
         p_mission_id: missionId,
         p_mission_event_id: missionEventId,
@@ -187,6 +192,8 @@ export function createSupabaseSync({ config }) {
     },
 
     async enqueueWedoStepCompletion({ missionStopId, missionEventId = null }) {
+      if (!wedoSyncEnabled) return;
+
       const { error } = await client.rpc("catellani_app_enqueue_wedo_step_completion", {
         p_mission_step_id: missionStopId,
         p_mission_event_id: missionEventId,

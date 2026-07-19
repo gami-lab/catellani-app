@@ -6,6 +6,18 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Non publié]
 
+### Ajouté (2026-07-19 — persistance des transcriptions)
+- Migration `supabase/sql/003_mission_event_lifecycle.sql`: `catellani_app_upsert_event` accepte `lifecycleStatus` (`pending`/`confirmed`/`dismissed`, sans rétrogradation d'un événement confirmé) et `catellani_app_load_state` renvoie aussi les `pendingMissionEvents`.
+- Persistance immédiate: chaque transcription est envoyée à Supabase en `pending` dès l'arrêt de l'enregistrement, puis passe à `confirmed` (validation chauffeur) ou `dismissed` (ignoré). Le back-office lit la même base Supabase.
+- Outbox client `createSyncQueue.js`: toutes les écritures Supabase (upsert/suppression d'événement) sont persistées en localStorage et rejouées automatiquement (démarrage, retour du réseau, toutes les 30 s) — plus aucune erreur avalée silencieusement.
+- Les événements en attente survivent au rechargement (localStorage + réhydratation Supabase fusionnée, les modifications locales non synchronisées priment).
+- Indicateurs UI: pastille `Synchronisation en attente (N)` / `Hors ligne : configuration Supabase manquante`, et chips `Sync en attente` / `Sync en échec` sur les cartes d'événements.
+
+### Modifié (2026-07-19)
+- WEDO hors périmètre v1: les RPC d'enqueue WEDO ne sont plus appelées (flag `wedoSyncEnabled`, désactivé par défaut, réactivable via `window.GAMILAB_DEBUG_CONFIG.catellaniApp.wedoSyncEnabled`). Schéma, RPC et Edge Function WEDO restent en place, inertes.
+- `createSupabaseSync`: `syncConfirmedMissionEvent` renommé `syncMissionEvent` (transporte `lifecycleStatus`).
+- Le rejet d'un événement (« Ignorer ») est désormais tracé en base (`dismissed`) au lieu d'être perdu.
+
 ### Ajouté
 - Plan d'intégration WEDO détaillé dans `docs/wedo-mission-stop-integration-plan.md` (mapping mission->task, stop->subtask, outbox, idempotence, schéma Mermaid).
 - Nouvelle table `wedo_sync_jobs` pour orchestrer la synchronisation sortante vers WEDO avec statut, tentatives, erreurs et clé d'idempotence.
