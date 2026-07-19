@@ -3,7 +3,7 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer  
 > **Started**: 2026-04-18  
-> **Last Updated**: 2026-04-27  
+> **Last Updated**: 2026-07-19  
 
 ---
 
@@ -44,6 +44,31 @@ Objectif validé pendant la session:
 ---
 
 ## Feature Chronicle
+
+### 2026-07-19 — Persistance fiable des transcriptions vers Supabase (back-office) 🔷
+
+**Intent**: Diagnostiquer pourquoi les transcriptions ASR affichées n'étaient jamais conservées ni visibles côté back-office (`catellani-backoffice-poc`, qui lit la même base Supabase), et fiabiliser le pipeline. Décisions produit: Supabase = base de vérité, WEDO hors périmètre v1.
+
+**Tool**: Claude Code (exploration + implémentation)
+
+**Outcome**:
+- Diagnostic: (A) le transcript ne vivait qu'en mémoire tant que le chauffeur n'avait pas tapé « Valider »; (B) les écritures Supabase étaient fire-and-forget avec erreurs avalées (`console.error`) pendant que localStorage réussissait → l'UI simulait un succès; (C) une config placeholder désactivait silencieusement tout le sync.
+- Migration `003_mission_event_lifecycle.sql`: exploitation de la colonne `lifecycle_status` existante — upsert en `pending` dès l'arrêt d'enregistrement, `confirmed` à la validation, `dismissed` si ignoré; `load_state` renvoie aussi les pending.
+- Outbox client (`createSyncQueue.js`) persisté en localStorage avec retry (démarrage, retour réseau, 30 s) + indicateurs UI de sync.
+- Appels WEDO neutralisés derrière `wedoSyncEnabled` (défaut: false).
+
+**Surprise**:
+- Le projet Supabase (`qlcaqbtczejfyeejclgh`) n'appartient pas à l'organisation Memoways — vérification serveur impossible depuis la session (réseau + droits), la migration 003 doit être appliquée via le dashboard gami-lab.
+
+**Friction**:
+- Réseau de l'environnement Claude Code bloquant `*.supabase.co` → vérification E2E différée.
+
+**Resolution**:
+- Pipeline complet côté code + migration prête; vérification E2E listée en Open Windows.
+
+**Time**: ~1 h 30
+
+---
 
 ### 2026-04-27 — Plan d'intégration WEDO complet 🔷
 
@@ -229,6 +254,8 @@ Length: [Choose: Tweet thread (280 chars x 5-10) / Blog post (800-1200 words) / 
 | 2026-04-27 | Worker local non testable tant que Docker Desktop n'est pas démarré (`supabase functions serve` échoue). | Moyen | Démarrer Docker, lancer worker local, exécuter test E2E mission->subtasks WEDO. |
 | 2026-04-27 | Endpoint exact WEDO peut varier selon espace/tenant (tasks/subtasks), dépend des variables d'environnement du worker. | Moyen | Valider endpoints réels via Swagger + test API direct, figer les variables `WEDO_*`. |
 | 2026-04-27 | Token WEDO partagé en clair dans la conversation (hors repo). | Haut | Régénérer/révoquer immédiatement le token, configurer le nouveau via secret serveur uniquement. |
+| 2026-07-19 | Migration `003_mission_event_lifecycle.sql` non encore appliquée sur le projet Supabase `qlcaqbtczejfyeejclgh` (hors org Memoways, inaccessible depuis la session). | Haut | Exécuter 001→003 dans le SQL Editor du dashboard (compte gami-lab), puis test E2E: pending à l'arrêt d'enregistrement → confirmed à la validation → visible back-office. |
+| 2026-07-19 | Vérification E2E app↔Supabase impossible depuis l'environnement Claude Code (proxy bloque `*.supabase.co`). | Moyen | Autoriser le domaine dans la politique réseau de l'environnement ou tester depuis un navigateur avec la config committée. |
 
 ---
 

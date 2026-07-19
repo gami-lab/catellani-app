@@ -1,16 +1,15 @@
 import { findMissionStop, getActiveMission, getMissionStops, getNextMissionStop } from "./missionSelectors.js";
 import { buildCandidateMissionEvent, buildFingerprint } from "./missionEventModel.js";
-import { persistConfirmedMissionEvents } from "../../shared/storage.js";
+import { persistConfirmedMissionEvents, persistPendingMissionEvents } from "../../shared/storage.js";
 import { normalizeText, safeRead, wait } from "../../shared/utils.js";
 
-export function createMissionEventQueue({ state, renderer, remoteSync }) {
+export function createMissionEventQueue({ state, renderer, remoteSync, syncQueue }) {
   function logSyncError(label, error) {
     console.error(`[supabase] ${label}`, error);
   }
 
-  function syncConfirmedMissionEventRemote(missionEvent) {
-    if (!remoteSync?.isEnabled) return;
-    void remoteSync.syncConfirmedMissionEvent(missionEvent).catch((error) => logSyncError("syncConfirmedMissionEvent", error));
+  function syncMissionEventRemote(missionEvent, lifecycleStatus) {
+    syncQueue.pushUpsert({ ...missionEvent, lifecycleStatus });
   }
 
   function enqueueWedoMissionSyncRemote(missionId, missionEventId, reason = "mission_event_confirmed") {
@@ -32,9 +31,8 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
       .catch((error) => logSyncError("enqueueWedoStepCompletion", error));
   }
 
-  function deleteConfirmedMissionEventRemote(eventId) {
-    if (!remoteSync?.isEnabled || !eventId) return;
-    void remoteSync.deleteConfirmedMissionEvent(eventId).catch((error) => logSyncError("deleteConfirmedMissionEvent", error));
+  function persistPendingState() {
+    persistPendingMissionEvents(state.pendingMissionEvents);
   }
 
   function withFreshFingerprint(missionEvent) {
@@ -403,6 +401,7 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
 
     const confirmedMissionEvent = {
       ...withFreshFingerprint(missionEvent),
+      lifecycleStatus: "confirmed",
       confirmedAt: new Date().toISOString(),
     };
 
@@ -410,7 +409,7 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
     state.lastConfirmedFingerprint = confirmedMissionEvent.fingerprint;
     state.activeTab = "updates";
     persistConfirmedMissionEvents(state.confirmedMissionEvents);
-    syncConfirmedMissionEventRemote(confirmedMissionEvent);
+    syncMissionEventRemote(confirmedMissionEvent, "confirmed");
 
     if (confirmedMissionEvent.missionId) {
       enqueueWedoMissionSyncRemote(confirmedMissionEvent.missionId, confirmedMissionEvent.id, "mission_event_confirmed");
@@ -438,13 +437,16 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
       const existing = state.pendingMissionEvents[existingIndex];
 
       if (existing.fingerprint === missionEvent.fingerprint || existing.threadId === state.threadId) {
-        state.pendingMissionEvents[existingIndex] = {
+        const updatedMissionEvent = {
           ...existing,
           ...missionEvent,
           id: existing.id,
           timestamp: existing.timestamp,
         };
+        state.pendingMissionEvents[existingIndex] = updatedMissionEvent;
         state.hasCommittedFinalEvent = true;
+        persistPendingState();
+        syncMissionEventRemote(updatedMissionEvent, "pending");
         renderer.render();
         return;
       }
@@ -452,6 +454,8 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
 
     state.pendingMissionEvents.unshift(missionEvent);
     state.hasCommittedFinalEvent = true;
+    persistPendingState();
+    syncMissionEventRemote(missionEvent, "pending");
     renderer.render();
   }
 
@@ -484,6 +488,7 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
     if (!missionEvent) return;
 
     state.pendingMissionEvents = state.pendingMissionEvents.filter((item) => item.id !== eventId);
+    persistPendingState();
     commitConfirmedMissionEvent(missionEvent);
     renderer.render();
   }
@@ -497,6 +502,8 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
     if (state.editingPendingEventId === eventId) {
       state.editingPendingEventId = null;
     }
+    persistPendingState();
+    syncMissionEventRemote(missionEvent, "dismissed");
     renderer.render();
   }
 
@@ -512,6 +519,11 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
 
   function updatePendingField(eventId, field, value) {
     updateMissionEventField("pendingMissionEvents", eventId, field, value);
+    persistPendingState();
+    const missionEvent = state.pendingMissionEvents.find((item) => item.id === eventId);
+    if (missionEvent) {
+      syncMissionEventRemote(missionEvent, "pending");
+    }
     renderer.renderPendingMissionEvents();
   }
 
@@ -524,6 +536,11 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
       return nextMissionStop ? applyPendingMissionStop(missionEvent, nextMissionStop.missionStopId) : missionEvent;
     });
 
+    persistPendingState();
+    const missionEvent = state.pendingMissionEvents.find((item) => item.id === eventId);
+    if (missionEvent) {
+      syncMissionEventRemote(missionEvent, "pending");
+    }
     renderer.renderPendingMissionEvents();
   }
 
@@ -582,7 +599,7 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
       state.editingConfirmedEventId = null;
     }
     persistConfirmedMissionEvents(state.confirmedMissionEvents);
-    deleteConfirmedMissionEventRemote(eventId);
+    syncQueue.pushDelete(eventId);
     renderer.renderConfirmedMissionEvents();
   }
 
@@ -601,7 +618,7 @@ export function createMissionEventQueue({ state, renderer, remoteSync }) {
     persistConfirmedMissionEvents(state.confirmedMissionEvents);
     const missionEvent = state.confirmedMissionEvents.find((item) => item.id === eventId);
     if (missionEvent) {
-      syncConfirmedMissionEventRemote(missionEvent);
+      syncMissionEventRemote(missionEvent, "confirmed");
     }
     renderer.renderConfirmedMissionEvents();
   }

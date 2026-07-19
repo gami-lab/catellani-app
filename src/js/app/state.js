@@ -1,4 +1,4 @@
-import { loadConfirmedMissionEvents } from "../shared/storage.js";
+import { loadConfirmedMissionEvents, loadPendingMissionEvents } from "../shared/storage.js";
 
 export function createAppState() {
   return {
@@ -18,7 +18,7 @@ export function createAppState() {
     textCurrent: "",
     structCurrent: {},
     extractionStatus: "",
-    pendingMissionEvents: [],
+    pendingMissionEvents: loadPendingMissionEvents(),
     confirmedMissionEvents: loadConfirmedMissionEvents(),
     activeTab: "etapes",
     skippedFingerprints: new Set(),

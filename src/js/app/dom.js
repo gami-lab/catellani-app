@@ -9,6 +9,7 @@ export function queryDom() {
     missionCarousel: document.querySelector("#mission-carousel"),
     missionLockToggle: document.querySelector("#mission-lock-toggle"),
     sdkStatus: document.querySelector("#sdk-status"),
+    syncStatus: document.querySelector("#sync-status"),
     recordingStatus: document.querySelector("#recording-status"),
     threadIndicator: document.querySelector("#thread-indicator"),
     transcriptHistory: document.querySelector("#transcript-history"),

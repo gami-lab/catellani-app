@@ -6,7 +6,9 @@ import { createMissionEventQueue } from "../features/mission/missionEventQueue.j
 import { createNavigation } from "../features/navigation/createNavigation.js";
 import { getMissionStops } from "../features/mission/missionSelectors.js";
 import { createSupabaseSync } from "../features/supabase/createSupabaseSync.js";
+import { createSyncQueue } from "../features/supabase/createSyncQueue.js";
 import { createRenderer } from "../ui/render/createRenderer.js";
+import { persistConfirmedMissionEvents, persistPendingMissionEvents } from "../shared/storage.js";
 import { formatLocalDateForApi, setStatus } from "../shared/utils.js";
 
 function resetRecordingSession(state) {
@@ -38,12 +40,60 @@ function reconcileMissionSelection(state) {
 export function startApp() {
   const dom = queryDom();
   const state = createAppState();
-  const renderer = createRenderer({ state, dom });
-  const remoteSync = createSupabaseSync({ config: APP_CONFIG.supabase });
-  const missionEventQueue = createMissionEventQueue({ state, renderer, remoteSync });
+  let syncQueue = null;
+  const renderer = createRenderer({
+    state,
+    dom,
+    getSyncState: (eventId) => syncQueue?.getSyncState(eventId) || null,
+  });
+  const remoteSync = createSupabaseSync({ config: APP_CONFIG.supabase, wedoSyncEnabled: APP_CONFIG.wedoSyncEnabled });
+  syncQueue = createSyncQueue({
+    remoteSync,
+    onChange: () => {
+      renderer.renderPendingMissionEvents();
+      renderer.renderConfirmedMissionEvents();
+      updateSyncStatus();
+    },
+  });
+  const missionEventQueue = createMissionEventQueue({ state, renderer, remoteSync, syncQueue });
   const gamiController = createGamiController({ state, dom, renderer });
   const navigation = createNavigation({ state, setScreen: renderer.setScreen });
   let missionScrollTimer = null;
+
+  function updateSyncStatus() {
+    if (!remoteSync.isEnabled) {
+      setStatus(dom.syncStatus, "Hors ligne : configuration Supabase manquante", "is-error");
+      return;
+    }
+
+    const pendingCount = syncQueue.getPendingCount();
+    if (pendingCount > 0) {
+      setStatus(dom.syncStatus, `Synchronisation en attente (${pendingCount})`, "is-warning");
+      return;
+    }
+
+    setStatus(dom.syncStatus, "", "is-hidden");
+  }
+
+  function mergeMissionEvents(remoteEvents, localEvents) {
+    const merged = new Map();
+
+    for (const missionEvent of remoteEvents) {
+      merged.set(missionEvent.id, missionEvent);
+    }
+
+    // Un événement local encore dans l'outbox porte des modifications pas encore
+    // synchronisées : il prime sur la version distante.
+    for (const missionEvent of localEvents) {
+      if (!merged.has(missionEvent.id) || syncQueue.getSyncState(missionEvent.id)) {
+        merged.set(missionEvent.id, missionEvent);
+      }
+    }
+
+    return [...merged.values()].sort(
+      (left, right) => new Date(right.timestamp || 0).getTime() - new Date(left.timestamp || 0).getTime(),
+    );
+  }
 
   async function hydrateRemoteData() {
     if (!remoteSync.isEnabled) return;
@@ -57,7 +107,16 @@ export function startApp() {
       }
 
       if (Array.isArray(payload.confirmedMissionEvents)) {
-        state.confirmedMissionEvents = payload.confirmedMissionEvents;
+        state.confirmedMissionEvents = mergeMissionEvents(payload.confirmedMissionEvents, state.confirmedMissionEvents);
+        persistConfirmedMissionEvents(state.confirmedMissionEvents);
+      }
+
+      if (Array.isArray(payload.pendingMissionEvents)) {
+        const missionIds = new Set(state.missions.map((mission) => mission.id));
+        state.pendingMissionEvents = mergeMissionEvents(payload.pendingMissionEvents, state.pendingMissionEvents).filter(
+          (missionEvent) => missionIds.has(missionEvent.missionId) || syncQueue.getSyncState(missionEvent.id),
+        );
+        persistPendingMissionEvents(state.pendingMissionEvents);
       }
 
       reconcileMissionSelection(state);
@@ -65,6 +124,7 @@ export function startApp() {
       renderer.syncMissionCarousel();
     } catch (error) {
       console.error("[supabase] hydrateRemoteData", error);
+      setStatus(dom.syncStatus, "Impossible de charger les données Supabase", "is-error");
     }
   }
 
@@ -258,7 +318,9 @@ export function startApp() {
     bindNavigation();
     renderer.render();
     renderer.syncMissionCarousel();
+    updateSyncStatus();
     await hydrateRemoteData();
+    void syncQueue.flush();
 
     try {
       await gamiController.bootSdk();

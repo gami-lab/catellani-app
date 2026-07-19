@@ -47,11 +47,24 @@ export function renderMissionHeaderChips(mission) {
     .join("");
 }
 
-export function renderPendingMissionEventCard(missionEvent, mission, isEditing) {
+function renderSyncChip(syncState) {
+  if (syncState === "queued") {
+    return `<span class="task-chip sync-chip-queued">Sync en attente</span>`;
+  }
+
+  if (syncState === "failed") {
+    return `<span class="task-chip sync-chip-failed">Sync en échec — nouvel essai automatique</span>`;
+  }
+
+  return "";
+}
+
+export function renderPendingMissionEventCard(missionEvent, mission, isEditing, syncState = null) {
   return `
     <article class="task-card" data-event-id="${missionEvent.id}">
       <h3>${escapeHtml(missionEvent.title || "Événement vocal")}</h3>
       <p>${escapeHtml(missionEvent.notes || "Événement mission structuré détecté par Gamilab.")}</p>
+      ${renderSyncChip(syncState)}
       ${isEditing ? renderPendingEventEditor(missionEvent, mission) : ""}
       <div class="task-actions">
         <button class="approve-button" type="button" data-action="confirm" data-event-id="${missionEvent.id}">Valider</button>
@@ -132,7 +145,7 @@ function renderConfirmedEventEditor(missionEvent, mission) {
   `;
 }
 
-export function renderTimelineEvent(missionEvent, mission, isEditing) {
+export function renderTimelineEvent(missionEvent, mission, isEditing, syncState = null) {
   const structuredData = missionEvent.structuredData || {};
   const missionStop = findMissionStop(mission, missionEvent.missionStopId);
   const stepTitle = missionStop?.title || structuredData.targetStepTitle || missionEvent.actionPayload?.targetStepTitle || "";
@@ -155,6 +168,7 @@ export function renderTimelineEvent(missionEvent, mission, isEditing) {
       <p>${escapeHtml(missionEvent.notes || "")}</p>
       <div class="task-meta">
         <span class="task-chip task-chip-strong">${escapeHtml(formatEventType(missionEvent.eventType || "note", structuredData.category || ""))}</span>
+        ${renderSyncChip(syncState)}
       </div>
       ${isEditing ? renderConfirmedEventEditor(missionEvent, mission) : ""}
     </article>

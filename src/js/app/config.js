@@ -1,5 +1,7 @@
 export const STORAGE_KEYS = {
   confirmedMissionEvents: "catellani-app:confirmed-mission-events",
+  pendingMissionEvents: "catellani-app:pending-mission-events",
+  syncOutbox: "catellani-app:sync-outbox",
 };
 
 export const DEFAULT_PORTAL = {
@@ -28,6 +30,9 @@ export const APP_CONFIG = {
       url,
     };
   })(),
+  // WEDO est hors périmètre : Supabase est la base de vérité lue par le back-office.
+  // Réactivable via window.GAMILAB_DEBUG_CONFIG.catellaniApp.wedoSyncEnabled = true.
+  wedoSyncEnabled: Boolean(window.GAMILAB_DEBUG_CONFIG?.catellaniApp?.wedoSyncEnabled),
 };
 
 export const SWIPE_THRESHOLD = 56;
